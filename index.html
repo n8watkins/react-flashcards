@@ -1,0 +1,738 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>React flashcards</title>
+<meta name="claude:search" content="Study app for an intermediate React interview: 120 flip cards in nine topics plus bonus sets, a searchable reference list of every question and answer, 28 code quizzes with predicted output and fixes, and a 12-item practical exercise checklist. Like Anki or Quizlet flashcards with a cheat sheet, built for a phone.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F8F5,#0B1712);--ink:light-dark(#10221A,#E8F3EC);--mut:light-dark(#4A5E54,#9FB3A7);--g:light-dark(#00804A,#5FD49A);--gfill:#00A862;--card:light-dark(#FFFFFF,#13261C);--back:light-dark(#10221A,#E3F1E8);--backink:light-dark(#EEF5F0,#10221A);--line:light-dark(#DCE6E0,#22392D);--warn:light-dark(#B4530B,#FFB86B);--codebg:#10221A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;width:100%;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+h1{font:700 28px/1.1 "Space Grotesk",Inter,sans-serif;margin:0}
+h2{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:22px 0 8px}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px;background:var(--line);padding:4px;border-radius:14px}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 4px}
+.chips button{min-height:36px!important;padding:0 12px!important;font-size:13px!important}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;background:light-dark(#E6F0EA,#1D3428);color:inherit;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.card.flipped code{background:light-dark(#22392D,#CFE5D7)}
+.ans code{background:light-dark(#D6EADF,#22392D)}
+.showall{width:100%;margin-bottom:12px}
+.setsel{width:100%;min-height:48px;margin-top:4px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gfill);border-color:var(--gfill);color:#04140B}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);margin-top:10px}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.prog div{height:100%;background:var(--gfill);width:0;transition:width .25s}
+main{padding-top:14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+.card{min-height:360px;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:26px 24px;display:flex;flex-direction:column;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.card.flipped{background:var(--back);color:var(--backink);border-color:var(--back)}
+.side{font-size:13px;font-weight:600;color:var(--g);margin:0 0 14px}
+.card.flipped .side{color:light-dark(#7EE0A8,#00804A)}
+.q{font:600 22px/1.4 Inter,sans-serif;margin:0;overflow-wrap:anywhere}
+.a{font:600 19px/1.45 Inter,sans-serif;margin:0 0 12px;overflow-wrap:anywhere}
+.why{font-size:16px;line-height:1.5;margin:0;opacity:.85;overflow-wrap:anywhere}
+.hint{margin-top:auto;padding-top:18px;font-size:13px;color:var(--mut)}
+.card.flipped .hint{color:inherit;opacity:.6}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ctrl button,.nav button,.btn{min-height:52px;border-radius:14px;font:600 16px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ctrl .again{color:var(--warn)}
+.ctrl .got{background:var(--gfill);border-color:var(--gfill);color:#04140B}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.nav button{min-height:44px;font-size:14px}
+button:focus-visible,.card:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.done{min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;border-radius:22px;background:var(--card);border:1px solid var(--line);padding:30px}
+.done b{font:700 44px/1 "Space Grotesk",sans-serif;color:var(--g)}
+input[type=search]{width:100%;min-height:48px;font-size:16px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ref{list-style:none;padding:0;margin:0}
+.ref li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px}
+.ref .n{color:var(--g);font-weight:700;font-size:14px;margin-right:8px}
+.ref .rq{font-weight:600;margin:0 0 4px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.ex .top{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;cursor:pointer}
+.ex .top input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--gfill)}
+.ex .top b{display:block}
+.ex .top span{color:var(--mut);font-size:15px}
+.ex details{border-top:1px solid var(--line);margin:0;padding:0 16px 12px}
+.ex h4{font:700 15px/1.3 Inter,sans-serif;margin:14px 0 4px;color:var(--g)}
+.ex p,.ex li{font-size:15px}
+.ex ul{padding-left:20px;margin:4px 0}
+.diff{padding:10px 0}
+.diff{font-size:12.5px;overflow-x:hidden}
+.diff span{display:block;padding:0 10px;white-space:pre-wrap;word-break:break-word}
+.diff .add{background:#1F5136;color:#C9F5DA}
+.diff .del{background:#5A2323;color:#FFD4D4}
+.legend{font-size:13px;color:var(--mut)}
+.quizsec{width:100%;min-height:46px!important;margin:4px 0 10px;background:var(--gfill)!important;border-color:var(--gfill)!important;color:#04140B!important;font-size:15px!important}
+.tocard{margin-top:6px;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--g);font:600 13px Inter,sans-serif;cursor:pointer}
+.linkbtn{margin-top:6px;min-height:40px;padding:0;border:0;background:none;color:var(--g);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+pre i{font-style:normal}
+pre .tk{color:#7EE0A8}
+pre .ts,pre .tn{color:#F5C977}
+pre .tf{color:#9CC9FF}
+pre .tt{color:#9CC9FF}
+pre .tc{color:#8FA89A;font-style:italic}
+pre .tbug{color:#FF9B9B;font-weight:700}
+pre .tfix{color:#7EE0A8;font-weight:700}
+.diff .del .tbug,.diff .add .tfix{color:inherit}
+.diff .note-line{background:#ffffff0d}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:12px;margin:6px 0 2px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.tabs button{font-size:13px!important;padding:0 2px}
+.xtag{font-size:11px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:0 6px;vertical-align:2px}
+.vis{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.vis h2{margin:0 0 4px}
+.vis .lead{color:var(--mut);font-size:14px;margin:0 0 12px}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.step{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;border:1.5px solid var(--line)}
+.step b{display:block;font-size:15px}
+.step.g{background:light-dark(#E3F4EA,#143326);border-color:light-dark(#9FD8B6,#2E6B4C)}
+.step.b{background:light-dark(#E4EEFA,#17283D);border-color:light-dark(#A9C6EC,#355A86)}
+.step.o{background:light-dark(#FCEBDD,#3A2414);border-color:light-dark(#EEBB90,#7A4A24)}
+.step.r{background:light-dark(#FBE3E3,#3A1A1A);border-color:light-dark(#E9A5A5,#7A3434)}
+.arr{text-align:center;color:var(--mut);font-size:18px;line-height:1;padding:4px 0}
+.arr small{font-size:12px;margin-left:4px}
+.lane{font:700 13px Inter,sans-serif;color:var(--g);margin:14px 0 6px;text-transform:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nest{border:2px solid light-dark(#A9C6EC,#355A86);border-radius:12px;padding:10px;font-size:13px}
+.nest .nest{margin-top:8px;border-color:light-dark(#9FD8B6,#2E6B4C)}
+.nest .nest .nest{border-color:light-dark(#EEBB90,#7A4A24)}
+.tl{display:grid;grid-template-columns:60px 1fr;gap:6px 10px;font-size:14px;align-items:center}
+.tl .k{font-family:"JetBrains Mono",monospace;font-weight:600;text-align:right}
+.bad{text-decoration:line-through;opacity:.6}
+.yes{color:var(--g);font-weight:700;font-size:12px}
+.no{color:var(--warn);font-weight:700;font-size:12px}
+.ref .ra{margin:0;color:var(--mut);font-size:15px}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.quiz h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px}
+pre{background:var(--codebg);color:#E3F1E8;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;padding:12px 14px;border-radius:10px;overflow-x:auto;margin:8px 0}
+.quiz p{margin:6px 0}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:600;color:var(--g);min-height:40px;display:flex;align-items:center}
+.ans{background:light-dark(#EAF6EF,#0F2419);border-radius:10px;padding:10px 12px;font-size:15px}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px;cursor:pointer}
+.task input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--gfill)}
+.task b{display:block}
+.task span{color:var(--mut);font-size:15px}
+.note{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="wrap">
+  <h1>React flashcards</h1>
+  <p class="sub">150 questions, 28 code quizzes, 12 worked practice examples and 7 diagrams.</p>
+  <div class="tabs" role="group" aria-label="Views">
+    <button id="t-cards" aria-pressed="true">Cards</button>
+    <button id="t-ref" aria-pressed="false">Read</button>
+    <button id="t-quiz" aria-pressed="false">Quiz</button>
+    <button id="t-prac" aria-pressed="false">Practice</button>
+    <button id="t-vis" aria-pressed="false">Visuals</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-cards">
+    <label class="note" for="sets" style="display:block;margin-top:12px">Card set</label>
+    <select id="sets" class="setsel"></select>
+    <button class="linkbtn" id="toread">Read the answers for this section ↗</button>
+    <div class="bar"><span id="count"></span><span id="score"></span></div>
+    <div class="prog"><div id="prog"></div></div>
+    <div id="stage" style="margin-top:14px"></div>
+    <div class="ctrl" id="ctrl">
+      <button class="again" id="again">Again</button>
+      <button class="got" id="got">Got it</button>
+    </div>
+    <div class="nav">
+      <button id="prev">← Back</button>
+      <button id="shuffle">Shuffle</button>
+      <button id="restart">Restart set</button>
+      <button id="remove">Remove this card</button>
+    </div>
+    <p class="note" id="removednote" hidden><span id="removedcount"></span> <button class="linkbtn" id="restoreall">Bring them back</button></p>
+  </section>
+  <section id="v-ref" hidden>
+    <p class="note">Every question with its answer, to read straight through.</p>
+    <input type="search" id="find" placeholder="Search questions and answers…" aria-label="Search">
+    <div id="reflist"></div>
+  </section>
+  <section id="v-quiz" hidden>
+    <p class="note">Read the code, say your answer out loud, then open it.</p>
+    <button class="btn showall" id="showall">Show all answers</button>
+    <div id="quizlist"></div>
+  </section>
+  <section id="v-prac" hidden>
+    <p class="note">Each one is a real bug: read the problem, try to name the cause, then open the worked example. Ticks are saved on this device.</p>
+    <p class="legend"><span style="background:#5A2323;color:#FFD4D4;padding:1px 6px;border-radius:4px">− removed</span> &nbsp; <span style="background:#1F5136;color:#C9F5DA;padding:1px 6px;border-radius:4px">+ added</span></p>
+    <div id="praclist"></div>
+  </section>
+  <section id="v-vis" hidden>
+
+    <div class="vis">
+      <h2>1. Component lifecycle</h2>
+      <p class="lead">Every component goes through mount, then any number of updates, then unmount.</p>
+      <p class="lane">Mount: first time on screen</p>
+      <div class="flow">
+        <div class="step b"><b>Render</b>React calls your function. Hooks run, JSX is returned. Pure: no side effects.</div>
+        <div class="arr">↓</div>
+        <div class="step g"><b>Commit</b>React creates the DOM nodes and attaches refs.</div>
+        <div class="arr">↓</div>
+        <div class="step"><b>Browser paints</b>The user sees it. (useLayoutEffect runs just before this.)</div>
+        <div class="arr">↓</div>
+        <div class="step o"><b>Effects run</b>Every useEffect runs once, children before parents.</div>
+      </div>
+      <p class="lane">Update: state, props, parent or context changed</p>
+      <div class="flow">
+        <div class="step b"><b>Re-render</b>Your function runs again with a new state snapshot.</div>
+        <div class="arr">↓</div>
+        <div class="step g"><b>Commit</b>Only the DOM nodes that differ are changed. Same output = no DOM change.</div>
+        <div class="arr">↓</div>
+        <div class="step o"><b>Old cleanup → new effect</b>Only for effects whose dependencies changed.</div>
+      </div>
+      <p class="lane">Unmount: removed, key changed, or type changed</p>
+      <div class="flow">
+        <div class="step r"><b>Cleanup runs</b>Every effect’s cleanup: clear timers, remove listeners, abort fetches.</div>
+        <div class="arr">↓</div>
+        <div class="step r"><b>DOM removed, state gone</b>Mounting again starts from scratch.</div>
+      </div>
+    </div>
+
+    <div class="vis">
+      <h2>2. What triggers a re-render</h2>
+      <p class="lead">Three triggers. Everything else (refs, plain variables) does not.</p>
+      <div class="row3">
+        <div class="step b"><b>State</b>setState with a new value</div>
+        <div class="step b"><b>Parent</b>parent re-rendered</div>
+        <div class="step b"><b>Context</b>a context it reads changed</div>
+      </div>
+      <div class="arr">↓</div>
+      <div class="step g"><b>Component re-renders</b>Children re-render too, unless memoized with equal props (Object.is).</div>
+      <div class="arr">↓</div>
+      <div class="row2">
+        <div class="step"><b>Output changed</b>DOM updated</div>
+        <div class="step"><b>Output the same</b>DOM untouched</div>
+      </div>
+      <p class="lead" style="margin-top:10px">Mutating state (<code>obj.x = 1; setObj(obj)</code>) gives the same reference, so nothing re-renders.</p>
+    </div>
+
+    <div class="vis">
+      <h2>3. How state updates queue</h2>
+      <p class="lead">count is 0. React processes the queue in order when it re-renders.</p>
+      <div class="tl">
+        <span class="k">queue</span><span><code>setCount(count + 1)</code> → replace with <b>1</b></span>
+        <span class="k"></span><span><code>setCount(c =&gt; c + 1)</code> → 1 + 1 = <b>2</b></span>
+        <span class="k"></span><span><code>setCount(count + 1)</code> → replace with 0 + 1 = <b>1</b></span>
+        <span class="k">result</span><span><b style="color:var(--g)">1</b>. A plain value throws away what came before it. <code>count</code> is still 0 in this render.</span>
+      </div>
+      <div class="arr">↓</div>
+      <div class="row2">
+        <div class="step o"><b>Replace</b><code>setX(value)</code> uses this render’s snapshot</div>
+        <div class="step g"><b>Updater</b><code>setX(prev =&gt; …)</code> gets the latest pending value</div>
+      </div>
+    </div>
+
+    <div class="vis">
+      <h2>4. The event loop</h2>
+      <p class="lead">One loop, over and over. Microtasks always jump ahead of timers.</p>
+      <div class="flow">
+        <div class="step b"><b>1 · Call stack</b>Run all synchronous code until it’s empty.</div>
+        <div class="arr">↓</div>
+        <div class="step g"><b>2 · Microtask queue: run ALL of them</b>Promise <code>.then</code>, code after <code>await</code>, <code>queueMicrotask</code>.</div>
+        <div class="arr">↓</div>
+        <div class="step"><b>3 · Browser may render</b></div>
+        <div class="arr">↓</div>
+        <div class="step o"><b>4 · Macrotask queue: run ONE</b><code>setTimeout</code>, <code>setInterval</code>, clicks, I/O. Then back to step 1.</div>
+      </div>
+      <pre>console.log('A');                      // stack
+setTimeout(() =&gt; console.log('B'));    // macrotask
+Promise.resolve().then(() =&gt; console.log('C')); // microtask
+console.log('D');                      // stack
+// A, D, C, B</pre>
+    </div>
+
+    <div class="vis">
+      <h2>5. Debounce + abort, on a timeline</h2>
+      <p class="lead">Typing “react” quickly. Debounce limits which requests start; abort decides which response can land.</p>
+      <div class="tl">
+        <span class="k">r</span><span class="bad">timer started → cleared by next key</span>
+        <span class="k">re</span><span class="bad">timer started → cleared by next key</span>
+        <span class="k">rea</span><span class="bad">timer started → cleared by next key</span>
+        <span class="k">react</span><span>300 ms of quiet → <b>one request</b> <span class="yes">SENT</span></span>
+      </div>
+      <p class="lane">Without abort: two requests in flight</p>
+      <div class="tl">
+        <span class="k">“re”</span><span>slow request… arrives <b>last</b> <span class="no">OVERWRITES</span></span>
+        <span class="k">“react”</span><span>fast request, arrives first</span>
+      </div>
+      <p class="lane">With abort in cleanup</p>
+      <div class="tl">
+        <span class="k">“re”</span><span class="bad">aborted when the query changed (AbortError, ignored)</span>
+        <span class="k">“react”</span><span>the only one left <span class="yes">SHOWN</span></span>
+      </div>
+    </div>
+
+    <div class="vis">
+      <h2>6. Event bubbling and capturing</h2>
+      <p class="lead">Click the button: capture goes down, bubble comes back up.</p>
+      <div class="nest"><b>div</b> onClick → runs 3rd (bubble)
+        <div class="nest"><b>form</b> onSubmit · <code>e.preventDefault()</code> stops the reload
+          <div class="nest"><b>button</b> onClick → runs 1st · <code>e.stopPropagation()</code> stops it here</div>
+        </div>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <div class="step b"><b>↓ Capture</b>top → target (<code>onClickCapture</code>)</div>
+        <div class="step g"><b>↑ Bubble</b>target → top (normal <code>onClick</code>)</div>
+      </div>
+    </div>
+
+    <div class="vis">
+      <h2>7. Debugging flowchart</h2>
+      <p class="lead">“I type in search and nothing shows up.” Follow the evidence.</p>
+      <div class="flow">
+        <div class="step"><b>Console: any red error?</b><span class="yes">YES</span> click its file:line link and fix it. <span class="no">NO</span> ↓</div>
+        <div class="arr">↓</div>
+        <div class="step b"><b>Network (Fetch/XHR): did a request go out?</b><span class="no">NO</span> the handler or effect never fired: check the deps, set a breakpoint. <span class="yes">YES</span> ↓</div>
+        <div class="arr">↓</div>
+        <div class="step b"><b>Status 2xx?</b><span class="no">NO</span> wrong URL or payload (4xx), or the server broke (5xx). Check <code>res.ok</code>. <span class="yes">YES</span> ↓</div>
+        <div class="arr">↓</div>
+        <div class="step b"><b>Response has the right data?</b><span class="no">NO</span> the query sent was wrong: check Payload. <span class="yes">YES</span> ↓</div>
+        <div class="arr">↓</div>
+        <div class="step g"><b>React Components: is it in the right state?</b>Wrong setter, wrong state, or a render bug. Confirm with a Sources breakpoint.</div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<script>
+{
+const BANK = [
+ {name:"Rendering", cards:[
+  ["What causes a React component to re-render?","Its state changes, its parent re-renders, or a context it reads changes."],
+  ["What is the difference between rendering and mounting?","Rendering is React calling your component to work out the UI, which happens many times. Mounting is the first time that component is added to the screen, once per instance."],
+  ["What is reconciliation?","React compares the new element tree with the previous one, by type and key, to work out the smallest set of DOM changes."],
+  ["What is the virtual DOM?","An in-memory tree of plain objects describing the UI. React diffs it instead of touching the real DOM directly."],
+  ["What is the difference between the render and commit phases?","Render: call components and diff the result (pure, no side effects). Commit: apply the DOM changes, then run effects."],
+  ["Does a re-render necessarily update the DOM?","No. If the output is the same, the commit changes nothing."],
+  ["What happens when a parent component re-renders?","Its children re-render too, by default, unless they’re memoized with equal props. Their state is kept."],
+  ["What causes a component to unmount?","It’s no longer rendered (a condition turns false), its parent unmounts, its key changes, or a different component type takes its place."],
+  ["What is React Strict Mode?","A development-only wrapper that double-runs renders and effects (mount, unmount, mount) to expose impure code and missing cleanup."],
+  ["Why should rendering be pure?","React may render a component many times or throw a render away. The same props and state must give the same output, with no side effects."]]},
+ {name:"State", cards:[
+  ["What does useState do?","Adds state to a component and returns [value, setter]. The setter schedules a re-render."],
+  ["What is a state snapshot?","Each render sees fixed state values. Calling the setter doesn’t change them in that render."],
+  ["What is automatic batching?","React 18 groups several state updates into one re-render, even inside promises, timeouts and native events."],
+  ["Does calling a state setter immediately change the current variable?","No. The new value shows up in the next render."],
+  ["What is a functional state updater?","setCount(prev => prev + 1). It receives the latest pending state."],
+  ["When should you use a functional updater?","When the next state depends on the previous one, for several updates in a row, or inside callbacks that may be stale, like intervals."],
+  ["Why should React state be immutable?","React detects changes by reference. Mutating keeps the same reference, so nothing re-renders, and it breaks memo."],
+  ["How does React compare previous and next state values?","With Object.is. If they’re the same, React skips the re-render."],
+  ["What is derived state?","A value computed from existing state or props during render, like a filtered list or a count. Don’t store it in state."],
+  ["What is lifting state up?","Moving shared state to the closest common parent and passing the value and setter down."],
+  ["What is prop drilling?","Passing props through middle components that don’t use them, just to reach a deep child."],
+  ["What does useContext do?","Reads the value from the nearest Provider above. The component re-renders when that value changes."],
+  ["What does useReducer do?","Manages state with a reducer, (state, action) => newState, and returns [state, dispatch]."],
+  ["When would you use useReducer instead of useState?","Several related values, many kinds of updates, or update logic you want in one testable place."]]},
+ {name:"Hooks & memo", cards:[
+  ["What does React.memo do?","Wraps a component so it skips re-rendering when its props are shallowly equal."],
+  ["What does useMemo do?","Caches a computed value between renders until its dependencies change."],
+  ["What does useCallback do?","Caches a function reference between renders until its dependencies change."],
+  ["What does useRef do?","Returns a mutable { current } box that lasts across renders. Changing it doesn’t re-render. Also used for DOM elements."],
+  ["What is the difference between useRef and useState?","Changing state re-renders and is a snapshot. Changing a ref doesn’t re-render and takes effect immediately."],
+  ["What is shallow equality?","Comparing only the top-level values with Object.is: primitives by value, objects by reference, not by contents."],
+  ["Why do inline objects defeat React.memo?","style={{ … }} creates a new object every render, so the prop is never equal."],
+  ["Why do inline functions defeat React.memo?","onClick={() => …} creates a new function every render, so the prop is never equal."],
+  ["When is memoization unnecessary?","Cheap calculations, components that rarely re-render, props that change anyway, or a child that isn’t memoized. Measure first."],
+  ["What is a custom hook?","A function whose name starts with “use” and calls other hooks, so stateful logic can be reused. Each caller gets its own state."],
+  ["What are the Rules of Hooks?","Call hooks only at the top level (never in loops, conditions or nested functions), and only from components or custom hooks."],
+  ["Can context changes re-render a memoized component?","Yes. memo only checks props. A component that reads a context re-renders when the context value changes."]]},
+ {name:"Effects", cards:[
+  ["What is a JavaScript closure?","A function that remembers the variables from where it was created, even after that scope has finished."],
+  ["What is a stale closure?","A callback that captured values from an old render and keeps using them, like an interval with [] that always sees count = 0."],
+  ["What is the purpose of useEffect?","Keeping a component in sync with something outside React (network, timers, subscriptions, browser APIs) after it renders."],
+  ["When does useEffect execute?","After the render is committed to the screen: on mount, then whenever a dependency changes."],
+  ["What happens when the dependency array is empty?","The effect runs once after mount, and its cleanup runs on unmount."],
+  ["What happens when the dependency array is omitted?","The effect runs after every render."],
+  ["When does effect cleanup execute?","Before the effect runs again because a dependency changed, and when the component unmounts."],
+  ["What causes an infinite effect loop?","An effect that sets state it depends on, or depends on an object or function that’s recreated every render."],
+  ["How do you prevent stale closures inside intervals?","Put the value in the dependency array, use a functional updater (setCount(c => c + 1)), or read the latest value from a ref."],
+  ["What is the difference between useEffect and useLayoutEffect?","useLayoutEffect runs before the browser paints, for measuring layout. useEffect runs after paint. Prefer useEffect."],
+  ["When should you avoid using an effect?","For data you can compute during render, for user events (handle them in the handler), and for resetting state on a prop change (use a key)."],
+  ["Why shouldn’t an effect callback itself be async?","An async function returns a promise, but React expects a cleanup function or nothing. Define an async function inside and call it."]]},
+ {name:"Lists, forms, events", cards:[
+  ["What is the purpose of React keys?","They identify list items between renders, so React keeps each item’s state and DOM with the right item."],
+  ["Why can array indexes be problematic keys?","When items are inserted, removed or reordered, the indexes shift, so state and input values attach to the wrong items."],
+  ["What happens when a component’s key changes?","React unmounts the old instance and mounts a new one: state resets and effects clean up and run again."],
+  ["What is a controlled input?","An input whose value comes from React state, using value plus onChange."],
+  ["What is an uncontrolled input?","An input where the DOM keeps the value, read with a ref, often starting from defaultValue."],
+  ["What does e.preventDefault() do?","Stops the browser’s default action, like a form submit reloading the page or a link navigating."],
+  ["What does e.stopPropagation() do?","Stops the event from bubbling up to parent elements."],
+  ["What is event bubbling?","The event fires on the target first, then on each ancestor going up the tree."],
+  ["What is event capturing?","The phase before bubbling, going from the top down to the target. In React that’s onClickCapture."],
+  ["What is event delegation?","One listener on a parent handles events from many children, thanks to bubbling. React does this at the root."],
+  ["How do you immutably remove an array item?","setItems(prev => prev.filter(i => i.id !== id))"],
+  ["How do you immutably update an array item?","setItems(prev => prev.map(i => i.id === id ? { ...i, done: true } : i))"]]},
+ {name:"JavaScript", cards:[
+  ["What is the JavaScript event loop?","It runs the call stack until it’s empty, then runs every microtask, then takes the next macrotask (timer, event, I/O), and repeats."],
+  ["What is the call stack?","The stack of functions currently running. The last one called finishes first."],
+  ["What is a microtask?","A promise callback (.then, or the code after await) or queueMicrotask. It runs right after the current code, before any timer."],
+  ["What is a macrotask?","A task such as a setTimeout or setInterval callback, a UI event, or I/O."],
+  ["Why do Promise callbacks run before eligible timer callbacks?","The whole microtask queue is emptied after each task, before the event loop picks the next macrotask, like a timer."],
+  ["What is the difference between let, const and var?","var: function-scoped, hoisted as undefined. let: block-scoped, can be reassigned. const: block-scoped, can’t be reassigned (its object can still change)."],
+  ["What is the difference between == and ===?","== converts types before comparing ('1' == 1 is true). === doesn’t. Use ===."],
+  ["What is the difference between spread and rest syntax?","Spread expands into separate values: [...a], {...o}, f(...args). Rest collects what’s left: function f(...args), const { a, ...rest } = obj."],
+  ["What is the difference between a shallow and deep copy?","A shallow copy copies only the top level, so nested objects are shared. A deep copy copies every level (structuredClone)."],
+  ["What is destructuring?","Unpacking values into variables: const { name } = user; const [first, second] = arr;"],
+  ["What is the difference between map, filter and reduce?","map transforms each item (same length). filter keeps the matches (shorter). reduce combines everything into one value."],
+  ["What is the difference between null and undefined?","undefined: no value was ever set. null: you set “no value” on purpose."],
+  ["What is the difference between value and reference equality?","Primitives compare by value. Objects are equal only if they’re the same reference: {} === {} is false."],
+  ["What is optional chaining?","?. stops and returns undefined if the left side is null or undefined: user?.address?.city."],
+  ["What is the nullish coalescing operator?","?? uses the right side only if the left is null or undefined: 0 ?? 5 is 0, while 0 || 5 is 5."]]},
+ {name:"Async & APIs", cards:[
+  ["What is a Promise?","An object standing in for the future result of an async operation."],
+  ["What are the three Promise states?","Pending, fulfilled and rejected. Fulfilled or rejected = settled."],
+  ["What does an async function return?","Always a promise: it resolves with the return value, or rejects if the function throws."],
+  ["What does await do?","Pauses the async function until the promise settles, then gives the value or throws the error. The rest runs as a microtask."],
+  ["What is the difference between Promise.all and Promise.allSettled?","all rejects as soon as one promise fails. allSettled waits for every one and returns each one’s status and value or reason."],
+  ["Does fetch reject on a 404 or 500 response?","No. It only rejects on a network failure or an abort. Check res.ok."],
+  ["What does response.json() return?","A promise that resolves to the parsed body. It rejects if the body isn’t valid JSON."],
+  ["What is debouncing?","Waiting until events stop for a set time, then running once. Used for search boxes."],
+  ["What is throttling?","Running at most once per interval while events keep coming. Used for scroll and resize."],
+  ["What is an API race condition?","Several requests are in flight, and an older, slower response arrives last and overwrites the screen with stale data."],
+  ["What does AbortController do?","Gives you a signal that cancels a fetch. controller.abort() makes that fetch reject."],
+  ["How do you pass an AbortSignal to fetch?","fetch(url, { signal: controller.signal })"],
+  ["What is an AbortError?","The error a fetch rejects with after you abort it (err.name === 'AbortError'). Ignore it in your catch."],
+  ["Why should you cancel obsolete requests?","To stop stale data overwriting newer results, avoid state updates after unmount, and save bandwidth."],
+  ["How should loading, error and success states be managed?","One status field (loading, error, success) or separate state. Set loading before the request, then data or error, and render each state, including empty."]]},
+ {name:"DevTools", cards:[
+  ["What is the purpose of the Elements panel?","Inspecting and editing the live DOM and CSS, including the box model and layout."],
+  ["What is the purpose of the Sources panel?","Viewing source files, setting breakpoints and stepping through JavaScript."],
+  ["What is a breakpoint?","A marker that pauses the code at a line so you can inspect variables."],
+  ["What does the debugger statement do?","Pauses the code at that line when DevTools is open, like a breakpoint written in code."],
+  ["What is the Scope panel?","Shows the local, closure and global variables at the paused line."],
+  ["What is the Watch panel?","Expressions you add, which are re-evaluated at every step."],
+  ["What is the Call Stack panel?","The chain of function calls that led to the paused line. Click a frame to see its variables."],
+  ["What is the difference between step over, into and out?","Over (F10) runs the next line without entering calls. Into (F11) enters the function. Out (Shift+F11) finishes the current function."],
+  ["What does pause on uncaught exceptions do?","Stops the debugger where an unhandled error is thrown."],
+  ["What does $0 represent in the Console?","The element currently selected in the Elements panel."],
+  ["What is the Fetch/XHR filter?","A Network filter that shows only API requests, hiding scripts, CSS and images."],
+  ["What is the difference between request payload and response?","Payload is what you sent (body or query). Response is what the server sent back."],
+  ["What are common HTTP status codes?","200 OK, 201 Created, 204 No Content, 304 Not Modified, 400 Bad Request, 401 not logged in, 403 not allowed, 404 Not Found, 429 Too Many Requests, 500 server error."],
+  ["What does the Network Timing panel show?","Where a request’s time went: queueing, DNS, connecting, waiting for the server, and downloading."],
+  ["What does the React Components panel show?","The component tree with each component’s props, state and hooks, which you can edit live."],
+  ["What does the React Profiler do?","Records commits and shows which components rendered, how long each took, and why."],
+  ["What are source maps?","Files that map compiled, minified code back to the original JSX or TypeScript, so you can debug the code you wrote."],
+  ["What is the Application panel used for?","Storage: localStorage, sessionStorage, cookies, IndexedDB, cache and service workers."]]},
+ {name:"Advanced", cards:[
+  ["What is an error boundary?","A class component (getDerivedStateFromError, componentDidCatch) that catches render errors in its children and shows a fallback. It doesn’t catch event handler or async errors."],
+  ["What is React Suspense?","A boundary that shows a fallback until its children are ready, such as lazy code or data."],
+  ["What does React.lazy do?","Loads a component’s code only when it’s first rendered, using a dynamic import. Used with Suspense."],
+  ["What is code splitting?","Breaking the JavaScript bundle into chunks that load on demand, for a faster first load."],
+  ["What is a React portal?","createPortal(child, domNode) renders into a different DOM node, like a modal on document.body, while keeping React context and events."],
+  ["What is hydration?","React attaching event handlers and state to HTML rendered on the server, so the page becomes interactive."],
+  ["What is the difference between SSR and CSR?","SSR renders HTML on the server: faster first view, better SEO. CSR renders in the browser after the JavaScript loads."],
+  ["What is the difference between client and server state?","Server state is fetched data owned by the server (needs caching and refetching, e.g. React Query). Client state is UI state the app owns, like an open modal or form input."],
+  ["What does useTransition do?","Marks a state update as non-urgent so typing and clicking stay responsive. It also gives you isPending."],
+  ["What does useDeferredValue do?","Returns a lagging copy of a value, so slow rendering based on it waits behind urgent updates."],
+  ["What is component composition?","Building UI by combining components, passing children or elements as props, instead of inheritance."],
+  ["What is the difference between unit, integration and end-to-end testing?","Unit: one function or component alone. Integration: several pieces together. End-to-end: the whole app in a real browser, like a user (Playwright, Cypress)."]]}
+];
+/* Harder scenario cards from the earlier sets, merged into your topics (index into BANK). */
+const EXTRA = [
+ [3,"options = { page: 1 } is created in render, with useEffect(fn, [options]). How often does it run?","After every render.","It’s a new object each time. Depend on [page], or useMemo the object."],
+ [2,"<MemoCard><b>Hi</b></MemoCard> — does memo help when the parent re-renders?","No.","children is a new JSX element every render."],
+ [1,"count is 0: setCount(count + 1); setCount(c => c + 1); Final count?","2.","The first sets 1; the updater gets 1 and returns 2."],
+ [1,"count is 0: setCount(c => c + 1); setCount(count + 5); Final count?","5.","A plain value replaces what’s queued, and count is still 0."],
+ [5,"for (var i = 0; i < 3; i++) setTimeout(() => log(i)) — what logs?","3, 3, 3.","var is shared across the loop. let gives 0, 1, 2."],
+ [5,"[10, 1, 2].sort() returns?","[1, 10, 2].","The default sort compares strings. Use (a, b) => a - b."],
+ [5,"const a = [1]; const b = a; b.push(2); What is a?","[1, 2].","Same array. const stops reassignment, not mutation."],
+ [6,"try { doAsync() } catch {} — doAsync rejects. Is it caught?","No: it needs await.","await doAsync(), or doAsync().catch(...)."],
+ [7,"The error badge shows 4, but the Console says “7 hidden”. Why?","There’s text in the filter box.","Clear it, and check that Default levels include Errors."],
+ [7,"Nothing prints, and there’s a “Paused in debugger” banner. Fix?","Press F8 to resume.","Untick “Pause on caught exceptions”."],
+ [7,"You’re paused on a highlighted line. Has it run yet?","No, it runs next.","F10 runs it; then Scope updates."],
+ [7,"Typing in search makes NO request in Network. Likely cause?","The handler or effect never fired.","Check the dependency array, or set a breakpoint."],
+ [7,"Network shows 200 with the right data, but the list is empty. Next step?","Check the state in the Components tab.","Wrong setter or wrong state."],
+ [7,"A mystery request appears in Network. How do you find what sent it?","The Initiator column, or an XHR/fetch breakpoint.","VM = code typed in the Console; content.js = an extension."],
+ [7,"A component’s bar is grey in the Profiler. Meaning?","It didn’t render in that commit.","Turn on “Record why each component rendered”."],
+ [7,"A CORS error shows in the Console. Where’s the fix?","On the server: its Access-Control-Allow-Origin header.","Not a React bug."],
+ [7,"401 vs 403?","401: not logged in. 403: logged in but not allowed.","For a 401, check the Authorization header."],
+ [8,"useState([]) then setTodos([{ id: '1' }]) gives a TypeScript error. Why?","[] is inferred as never[].","Write useState<Todo[]>([])."],
+ [8,"In TypeScript, what type is err in a catch?","unknown.","Check if (err instanceof Error) before reading err.message."],
+ [8,"Optional prop syntax in TypeScript?","title?: string","Inside the component it’s string | undefined."],
+ [8,"useState in a Next.js app/ component throws an error. Fix?","Add 'use client' at the top of the file.","Server Components can’t hold state."],
+ [8,"Common cause of a hydration mismatch?","Date.now(), Math.random() or window used in render.","Move it into an effect."],
+ [8,"SSG vs SSR vs ISR?","Built once · per request · static, refreshed on a timer.","CSR renders in the browser."],
+ [8,"PUT vs PATCH?","PUT replaces the whole resource; PATCH updates some fields.","POST creates (201). DELETE often returns 204."],
+ [8,"Trade-off of adding a database index?","Faster reads, but slower writes and more storage.","Index the columns you filter, sort or join on."],
+ [8,"Where does a secret API key go in a Next.js app?","A server-only environment variable.","NEXT_PUBLIC_ variables end up in the browser."]
+ ,[4,"onClick={handleDelete(id)} — what happens?","handleDelete runs during render, every render, instead of on click.","Pass a function: onClick={() => handleDelete(id)}."]
+ ,[4,"How do you handle several form inputs with one handler?","setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))","Give each input a name that matches a key in the state object."]
+ ,[0,"{count && <Badge />} when count is 0 renders what?","A literal 0 on the screen.","&& returns the falsy number. Use {count > 0 && <Badge />} or a ternary."]
+ ,[1,"Why not copy a prop into state, like useState(props.user)?","The prop is only read once; later changes to it are ignored.","Use the prop directly, or reset the component with a key."]
+];
+EXTRA.forEach(([t, q, a, why]) => BANK[t].cards.push([q, a, why, 'x']));
+
+const QUIZ = [
+ ["Three consecutive setCount(count + 1) calls","// count is 0\nsetCount(count + 1);\nsetCount(count + 1);\nsetCount(count + 1);","What does the screen show?","1. Every call reads the same snapshot, 0, so each sets 1."],
+ ["Three consecutive functional state updates","// count is 0\nsetCount(c => c + 1);\nsetCount(c => c + 1);\nsetCount(c => c + 1);","What does the screen show?","3. Each updater gets the pending value: 0 → 1 → 2 → 3."],
+ ["Mixed direct and functional state updates","// count is 0\nsetCount(count + 1);\nsetCount(c => c + 1);\nsetCount(count + 1);","What does the screen show?","1. The queue is: replace with 1, then 1 + 1 = 2, then replace with 0 + 1 = 1. A plain value throws away what came before it."],
+ ["Mutating an existing state object","user.age = user.age + 1;\nsetUser(user);","Does the component re-render?","No. It’s the same object reference, so Object.is says nothing changed. Use setUser({ ...user, age: user.age + 1 })."],
+ ["Parent and child render order","function Child() {\n  console.log('child render');\n  useEffect(() => console.log('child effect'));\n  return null;\n}\nfunction Parent() {\n  console.log('parent render');\n  useEffect(() => console.log('parent effect'));\n  return <Child />;\n}","What logs on mount (no Strict Mode)?","parent render, child render, child effect, parent effect. Renders go top-down; effects run bottom-up, children first."],
+ ["React.memo with an inline function prop","const Child = React.memo(ChildView);\n// in Parent:\n<Child onSave={() => save(id)} />","Parent re-renders for an unrelated reason. Does Child?","Yes. The arrow function is new each render. Wrap it in useCallback(() => save(id), [id])."],
+ ["React.memo with an inline object prop","<Child style={{ color: 'red' }} />","Parent re-renders. Does the memoized Child?","Yes. A new object every render. useMemo it, or move the constant outside the component."],
+ ["useMemo with changing dependencies","const visible = useMemo(\n  () => todos.filter(t => !t.done),\n  [todos]\n);\n// the parent changes theme; todos is unchanged","Does the filter run again?","No. todos is the same reference, so the cached value is reused. It reruns only when todos changes, for example after setTodos([...])."],
+ ["useCallback with a stale dependency","const show = useCallback(() => {\n  alert(count);\n}, []);\n// count is now 5","What does show() alert?","0. With [] the function is never recreated and keeps the first count. Use [count]."],
+ ["useRef changes without re-rendering","const clicks = useRef(0);\nreturn (\n  <button onClick={() => clicks.current++}>\n    {clicks.current}\n  </button>\n);","You click 3 times. What does the button show?","0. The ref updates, but nothing re-renders. It shows 3 only after something else causes a render."],
+ ["setInterval with a stale closure","useEffect(() => {\n  const id = setInterval(() => setCount(count + 1), 1000);\n  return () => clearInterval(id);\n}, []);","What happens to count?","It goes to 1 and stays there. count is always 0 inside. Fix: setCount(c => c + 1)."],
+ ["setInterval with count as a dependency","useEffect(() => {\n  const id = setInterval(() => console.log(count), 1000);\n  return () => clearInterval(id);\n}, [count]);","What logs as count changes?","The current count. Each change clears the old interval and starts a new one."],
+ ["Missing effect cleanup","useEffect(() => {\n  window.addEventListener('resize', onResize);\n}, []);","What’s wrong?","The listener is never removed: it leaks after unmount, and Strict Mode adds it twice. Return () => window.removeEventListener('resize', onResize)."],
+ ["Infinite useEffect loop","useEffect(() => {\n  setItems([...items, newItem]);\n}, [items]);","What happens?","An infinite loop. Each update makes a new items array, which re-runs the effect. Add the item in the event handler instead."],
+ ["Debounce using setTimeout and cleanup","// Write a 300 ms debounced value for query","Write it from memory.","useEffect(() => {\n  const id = setTimeout(() => setDebounced(query), 300);\n  return () => clearTimeout(id);\n}, [query]);"],
+ ["Two API requests returning out of order","// type 'a' (slow response), then 'ab' (fast response)\nfetch(url).then(r => r.json()).then(setResults);","With no guard, what shows?","The 'a' results, because the older response arrived last. Abort in cleanup, or ignore stale responses."],
+ ["Implementing AbortController","// Cancel the old request when query changes","Write it from memory.","useEffect(() => {\n  const c = new AbortController();\n  fetch(url, { signal: c.signal })\n    .then(r => r.json()).then(setResults)\n    .catch(e => { if (e.name !== 'AbortError') setError(e); });\n  return () => c.abort();\n}, [query]);"],
+ ["Deleting list items with index-based keys","{items.map((item, i) => (\n  <Row key={i} item={item} />  // Row has its own input\n))}","You delete the first row. What goes wrong?","The typed input values shift onto the wrong rows. Use key={item.id}."],
+ ["Resetting component state using a key","<ProfileForm key={userId} userId={userId} />","You switch to another user. What happens to the form’s state?","It resets: a new key means a new instance. Without the key, the old user’s typed values would stay."],
+ ["Promise and setTimeout execution order","console.log(1);\nsetTimeout(() => console.log(2));\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);","What logs?","1, 4, 3, 2. Sync code first, then microtasks, then timers."],
+ ["Async/await execution order","async function f() {\n  console.log('A');\n  await null;\n  console.log('B');\n}\nf();\nconsole.log('C');","What logs?","A, C, B. Code before await runs synchronously; code after it is a microtask."],
+ ["Nested microtasks and timers","setTimeout(() => {\n  console.log(1);\n  Promise.resolve().then(() => console.log(2));\n});\nPromise.resolve().then(() => {\n  console.log(3);\n  setTimeout(() => console.log(4));\n});\nconsole.log(5);","What logs?","5, 3, 1, 2, 4. Sync 5. Microtask 3, which queues timer 4. Timer 1, then its microtask 2. Then timer 4."],
+ ["Parent and child event bubbling","<div onClick={() => log('parent')}>\n  <button onClick={() => log('child')}>Go</button>\n</div>","Click the button. What logs?","child, then parent."],
+ ["stopPropagation versus preventDefault","<div onClick={() => log('div')}>\n  <a href=\"/next\" onClick={e => e.preventDefault()}>Link</a>\n</div>","Click the link. What happens?","No navigation, and 'div' still logs, because bubbling continues. With stopPropagation instead: it navigates, and 'div' doesn’t log."],
+ ["Controlled input without onChange","<input value={name} />","What happens when you type?","Nothing changes: it’s read-only, and React warns. Add onChange={e => setName(e.target.value)}, or use defaultValue."],
+ ["Derived state versus unnecessary effects","const [full, setFull] = useState('');\nuseEffect(() => {\n  setFull(first + ' ' + last);\n}, [first, last]);","What’s the better way?","const full = first + ' ' + last; computed during render. The effect adds an extra render and briefly shows a stale value."],
+ ["String concatenation versus numeric addition","'5' + 3\n'5' - 3\ne.target.value + 1  // input value is '2'","Results?","'53', 2 and '21'. Input values are strings: use Number(e.target.value)."],
+ ["Debugging fetch HTTP errors","fetch('/api/userz')\n  .then(r => r.json())\n  .then(setUsers)\n  .catch(() => setError('Failed'));","The list is empty and there’s no error message. How do you debug and fix it?","Network shows a 404 on /userz. fetch didn’t reject, and json() returned {}. Fix the URL and add if (!r.ok) throw new Error(r.status)."]
+];
+const PRAC = [
+ {t:"Build a TodoList with add and delete",
+  problem:"You type “Buy milk” and click Add. The page reloads and the todo is gone. When you do get todos in, deleting one sometimes removes the wrong item.",
+  cause:["The form submits and reloads the page: there’s no e.preventDefault().","The input isn’t controlled. text is a plain variable, so it resets every render.","Todos are pushed and spliced in place (mutation), so React doesn’t see a change.","Keys and ids use the index, so they shift after a delete."],
+  diff:"  function TodoList() {\n    const [todos, setTodos] = useState([]);\n-   // BUG: plain variable, resets every render\n-   let text = '';\n+   // FIX: controlled input lives in state\n+   const [text, setText] = useState('');\n\n-   // BUG: no preventDefault, mutates, index id\n-   function handleSubmit() {\n-     todos.push({ id: todos.length, text });\n-     setTodos(todos);\n+   // FIX: stop reload, copy array, stable id\n+   function handleSubmit(e) {\n+     e.preventDefault();\n+     if (!text.trim()) return;\n+     setTodos(prev => [...prev,\n+       { id: crypto.randomUUID(), text: text.trim() }]);\n+     setText('');\n    }\n\n-   // BUG: splice mutates, so no re-render\n-   const remove = i => { todos.splice(i, 1); setTodos(todos); };\n+   // FIX: filter out by stable id\n+   const remove = id =>\n+     setTodos(prev => prev.filter(t => t.id !== id));\n\n    return (\n      <form onSubmit={handleSubmit}>\n-       {/* BUG: value not tied to state */}\n-       <input onChange={e => (text = e.target.value)} />\n+       {/* FIX: value + onChange */}\n+       <input value={text}\n+         onChange={e => setText(e.target.value)} />\n        <button>Add</button>\n        <ul>\n-         {/* BUG: index key shifts on delete */}\n-         {todos.map((t, i) => <li key={i}>\n+         {/* FIX: key = stable id */}\n+         {todos.map(t => <li key={t.id}>\n            {t.text}\n-           <button onClick={() => remove(i)}>x</button>\n+           <button type=\"button\" onClick={() => remove(t.id)}>x</button>\n          </li>)}\n        </ul>\n      </form>\n    );\n  }",
+  tips:["Any button inside a form submits by default. Give non-submit buttons type=\"button\".","Make the id once, when the item is created. Never derive it from the index.","prev is the whole array. Add = spread, delete = filter, update = map."]},
+ {t:"Toggle and edit todo items",
+  problem:"Ticking a checkbox does nothing. Saving an edit makes every other todo disappear.",
+  cause:["toggle mutates the found object and passes the same array back: same reference, so no re-render.","save replaces the whole array with one item instead of updating one item."],
+  diff:"- // BUG: mutates the object, same array back\n- const toggle = id => {\n-   const t = todos.find(t => t.id === id);\n-   t.done = !t.done;\n-   setTodos(todos);\n- };\n+ // FIX: map → new array, spread → new object\n+ const toggle = id => setTodos(prev => prev.map(t =>\n+   t.id === id ? { ...t, done: !t.done } : t));\n\n+ // FIX: which todo is being edited, and its text\n+ const [editingId, setEditingId] = useState(null);\n+ const [draft, setDraft] = useState('');\n\n- // BUG: replaces the whole list with one item\n- const save = (id, text) => setTodos([{ id, text }]);\n+ // FIX: update only the matching todo\n+ const save = id => {\n+   setTodos(prev => prev.map(t =>\n+     t.id === id ? { ...t, text: draft.trim() } : t));\n+   setEditingId(null);\n+ };",
+  tips:["map keeps every other item; the spread keeps every other field on the changed one.","Track one editingId, not an isEditing flag on each todo.","Give the edit box its own draft state, so Cancel can throw it away."]},
+ {t:"Build a controlled search input",
+  problem:"Searching users is always one letter behind, and “le” doesn’t find “Leanne”.",
+  cause:["The handler filters using query, which is still the old snapshot until the next render.","The filtered list is copied into state, so it’s a second source of truth.","The comparison is case-sensitive."],
+  diff:"  const [query, setQuery] = useState('');\n- // BUG: a second copy of the data in state\n- const [filtered, setFiltered] = useState(users);\n\n- <input onChange={e => {\n-   setQuery(e.target.value);\n-   // BUG: query is still the OLD value here\n-   setFiltered(users.filter(u => u.name.includes(query)));\n- }} />\n+ // FIX: derive during render, case-insensitive\n+ const q = query.trim().toLowerCase();\n+ const filtered = users.filter(u =>\n+   u.name.toLowerCase().includes(q));\n\n+ // FIX: controlled input\n+ <input value={query}\n+   onChange={e => setQuery(e.target.value)} />",
+  tips:["Derive the list during render: one source of truth, never stale.","Only reach for useMemo if the list is huge and the Profiler shows it’s slow.","Say it in the interview: “filtered is derived state, so I compute it.”"]},
+ {t:"Implement a debounced search",
+  problem:"Typing “react” fires 5 requests. Network fills up, and the API starts returning 429 Too Many Requests.",
+  cause:["The effect fetches immediately on every keystroke.","Nothing waits for the user to stop typing."],
+  diff:"  useEffect(() => {\n-   // BUG: fires on every keystroke\n-   fetch(`/api/search?q=${query}`)\n-     .then(r => r.json()).then(setResults);\n+   // FIX: empty box → clear and stop\n+   if (!query) { setResults([]); return; }\n+   // FIX: wait 300 ms of quiet first\n+   const id = setTimeout(() => {\n+     fetch(`/api/search?q=${encodeURIComponent(query)}`)\n+       .then(r => r.json()).then(setResults);\n+   }, 300);\n+   // FIX: each keystroke cancels the last timer\n+   return () => clearTimeout(id);\n  }, [query]);",
+  tips:["Each keystroke runs the cleanup first, which cancels the pending timer.","Check it in Network: type fast, and only one request should appear.","Same logic as a reusable hook: const debounced = useDebounce(query, 300)."]},
+ {t:"Fetch API data with loading and error states",
+  problem:"When the API is down, the spinner spins forever and the page never says anything went wrong.",
+  cause:["fetch doesn’t reject on a 500, so the error is never noticed.","setLoading(false) only runs on success.","There’s no error state or empty state to render."],
+  diff:"  useEffect(() => {\n-   setLoading(true);\n-   fetch('/api/users').then(r => r.json())\n-   // BUG: no res.ok, no catch, loading stuck on error\n-     .then(data => { setUsers(data); setLoading(false); });\n+   setLoading(true);\n+   setError(null);\n+   fetch('/api/users')\n+     .then(r => {\n+       // FIX: turn 4xx/5xx into a real error\n+       if (!r.ok) throw new Error(`HTTP ${r.status}`);\n+       return r.json();\n+     })\n+     .then(setUsers)\n+     .catch(err => setError(err.message))\n+     // FIX: stop loading on success AND failure\n+     .finally(() => setLoading(false));\n  }, []);\n\n+ // FIX: render every state\n+ if (loading) return <p>Loading…</p>;\n+ if (error) return <p role=\"alert\">Error: {error}</p>;\n+ if (!users.length) return <p>No users yet.</p>;\n  return <UserList users={users} />;",
+  tips:["finally runs whether it worked or failed: the right place to stop loading.","Render four states: loading, error, empty, data.","Test it: break the URL and watch the error appear, with a 404 in Network."]},
+ {t:"Cancel obsolete requests with AbortController",
+  problem:"You type “re” then quickly “react”. The list shows results for “re”, because that slower response arrived last.",
+  cause:["Both requests are still running, and whichever finishes last wins.","Nothing cancels the old request when the query changes."],
+  diff:"  useEffect(() => {\n+   // FIX: one controller per effect run\n+   const controller = new AbortController();\n-   fetch(`/api/search?q=${query}`)\n+   // FIX: connect the request to the controller\n+   fetch(`/api/search?q=${query}`, { signal: controller.signal })\n      .then(r => r.json())\n-     .then(setResults);\n+     .then(setResults)\n+     .catch(err => {\n+       // FIX: our own cancel is not an error\n+       if (err.name !== 'AbortError') setError(err.message);\n+     });\n+   // FIX: cancel the old request on change/unmount\n+   return () => controller.abort();\n  }, [query]);",
+  tips:["One controller per effect run. Cleanup aborts it before the next run and on unmount.","In Network, aborted requests show as (canceled).","Pair it with debounce: debounce limits how many requests start; abort decides which one can land."]},
+ {t:"Fix a broken interval and stale closure",
+  problem:"A stopwatch shows 1 and then freezes. After leaving the page, the console warns that it’s still trying to update.",
+  cause:["The interval was created on the first render with seconds = 0, so it always sets 0 + 1.","There’s no cleanup, so the interval keeps running after unmount."],
+  diff:"  useEffect(() => {\n-   // BUG: seconds is always 0 here; never cleared\n-   setInterval(() => setSeconds(seconds + 1), 1000);\n+   // FIX: updater gets the latest value\n+   const id = setInterval(() => setSeconds(s => s + 1), 1000);\n+   // FIX: stop the timer on unmount\n+   return () => clearInterval(id);\n  }, []);",
+  tips:["The functional updater always gets the latest value, so the deps can stay [].","For start and stop buttons, keep the interval id in a ref: intervalRef.current = setInterval(…).","Strict Mode runs the effect twice in development; without cleanup you’d get two timers."]},
+ {t:"Fix unnecessary child re-renders",
+  problem:"Typing in the search box above a 500-row product list feels laggy. The Profiler shows ProductList rendering on every keystroke.",
+  cause:["ProductList is memoized, but it gets a new onAdd function every render.","It also gets a new options object every render, so memo never skips."],
+  diff:"  const ProductList = React.memo(ProductListView);\n+ // FIX: one object, created once\n+ const OPTIONS = { currency: 'USD' };  // outside the component\n\n  function Shop() {\n    const [query, setQuery] = useState('');\n-   // BUG: new function every render\n-   const onAdd = id => addToCart(id);\n+   // FIX: same function reference every render\n+   const onAdd = useCallback(id => addToCart(id), []);\n    return (\n      <>\n        <input value={query} onChange={e => setQuery(e.target.value)} />\n        <ProductList products={products} onAdd={onAdd}\n-         {/* BUG: new object every render */}\n-         options={{ currency: 'USD' }} />\n+         options={OPTIONS} />\n      </>\n    );\n  }",
+  tips:["Measure first: record in the Profiler, fix it, record again. Grey bars = skipped.","memo only helps if every prop keeps the same reference.","Another fix: move the state down, so the input lives in its own component."]},
+ {t:"Debug an application using Sources, Scope and Watch",
+  problem:"The cart total shows “02010” instead of 30.",
+  cause:["Pause on the reduce line. Scope shows i.price as \"20\", in quotes, so it’s a string.","Watch typeof i.price gives \"string\". The prices came from input values.","0 + \"20\" joins the text instead of adding the numbers."],
+  diff:"- // BUG: price is a string, so + joins text\n- const total = items.reduce((sum, i) => sum + i.price, 0);\n+ // FIX: convert to a number before adding\n+ const total = items.reduce((sum, i) => sum + Number(i.price), 0);",
+  tips:["Quotes around a value in Scope mean it’s a string.","F10 steps over a line; Watch re-evaluates every step.","Better fix: convert to a number where the data comes in (the input handler), not everywhere it’s used."]},
+ {t:"Inspect API requests using Network",
+  problem:"Saving your profile shows “Saved!”, but after a refresh the old name is back.",
+  cause:["Network shows PATCH /api/profile returned 400.","The Payload tab shows [object Object]: the body was never turned into JSON.","The UI said “Saved!” because nothing checked res.ok."],
+  diff:"- // BUG: body sent as [object Object]; no res.ok\n- fetch('/api/profile', { method: 'PATCH', body: { name } })\n-   .then(() => setStatus('Saved!'));\n+ fetch('/api/profile', {\n+   method: 'PATCH',\n+   // FIX: tell the server it's JSON, and send JSON\n+   headers: { 'Content-Type': 'application/json' },\n+   body: JSON.stringify({ name }),\n+ })\n+   .then(r => {\n+     // FIX: only say Saved after checking res.ok\n+     if (!r.ok) throw new Error(`HTTP ${r.status}`);\n+     setStatus('Saved!');\n+   })\n+   .catch(err => setStatus('Save failed: ' + err.message));",
+  tips:["Check four things: URL and method, Status, Payload (what you sent), Response (what came back).","A success message only counts after you’ve checked res.ok.","Turn on Keep log so a refresh doesn’t wipe the request you’re studying."]},
+ {t:"Debug incorrect CSS using Elements",
+  problem:"The Cancel button is in the DOM, but it’s invisible: white text on a white background.",
+  cause:["Select the button in Elements. In Styles, the .btn-secondary color is crossed out.","A more specific rule, .form button { color: #fff }, overrides it.","The Computed tab confirms the final color is #fff and which rule won."],
+  diff:"- /* BUG: too broad, hits every form button */\n- .form button { color: #fff; }\n+ /* FIX: target only the primary button */\n+ .form button.primary { color: #fff; }",
+  tips:["A crossed-out rule in Styles has been overridden. Computed shows the winner.","Untick checkboxes in Styles to test a fix live before you edit the file.","The box model diagram explains odd spacing: margin, border, padding."]},
+ {t:"Complete an independent timed React bug hunt",
+  problem:"Open the Search bug hunt page. Four search boxes all say “nothing shows up”, each for a different reason. Give yourself 3 minutes per case, with no hints.",
+  cause:["Reproduce first: type “le” and confirm what happens.","Console → Network (did a request go out? status? response?) → Components (state) → a Sources breakpoint.","Name the bug out loud before you change anything."],
+  diff:"  // Case 4 example: the data lands in the wrong state\n- // BUG: saved into state the UI doesn't render\n- .then(data => setUsers(filter(data)))\n+ // FIX: the state the list actually renders\n+ .then(data => setResults(filter(data)))",
+  tips:["Make the smallest fix, then reproduce again to prove it.","Narrate as you go. Interviewers grade how you think, not only the fix.","If you’re stuck, say what you’ve ruled out and what you’d check next."]}
+];
+const ALLCARDS = BANK.flatMap(t => t.cards);
+const SETS = [{name:"All " + ALLCARDS.length, cards: ALLCARDS}, ...BANK];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Syntax highlighting for one or more lines of JS/JSX/CSS. */
+const TOK = /(\/\/.*$|\{\/\*.*?\*\/\}|\/\*.*?\*\/|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`|\b(?:const|let|var|function|return|if|else|new|async|await|try|catch|finally|throw|export|default|import|from|true|false|null|undefined|typeof|switch|case)\b|\b\d+\b|[A-Za-z_$][\w$]*(?=\()|<\/?[A-Za-z][\w.]*)/gm;
+function hl(src){
+  return String(src).split('\n').map(line => {
+    let out = '', last = 0, m;
+    TOK.lastIndex = 0;
+    while ((m = TOK.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      const cls = /^(\/\/|\{\/\*|\/\*)/.test(t) ? (/\b(BUG)\b/.test(t) ? 'tbug' : /\b(FIX)\b/.test(t) ? 'tfix' : 'tc')
+        : /^['"`]/.test(t) ? 'ts' : /^\d/.test(t) ? 'tn' : /^</.test(t) ? 'tt'
+        : /^[A-Za-z_$]/.test(t) && line[m.index + t.length] === '(' ? 'tf' : 'tk';
+      out += `<i class="${cls}">${esc(t)}</i>`;
+      last = m.index + t.length;
+      if (!t.length) TOK.lastIndex++;
+    }
+    return out + esc(line.slice(last));
+  }).join('\n');
+}
+/* Wrap code-looking runs of words in <code>, keeping brackets balanced. */
+const CODEY = /(\w\(|\w\.\w|=>|===|!==|\?\.|\?\?|[{}\[\]]|^\.\.\.|^use[A-Z]|^set[A-Z]|^React\.|^\$0|^<\w|^e\.|^'use|^res\.|^err\.|^fetch|^Object\.is|^\w+\(\)$|^\[\]$|^\+\+|^\w+\+\+)/;
+function fmt(s){
+  const words = String(s).split(' '); let out = [], run = [], depth = 0;
+  const flush = () => { if (!run.length) return; let t = run.join(' '), tail = ''; const m = t.match(/^(.*?)([.,;:]+)$/); if (m && depth <= 0) { t = m[1]; tail = m[2]; } out.push('<code>' + esc(t) + '</code>' + esc(tail)); run = []; depth = 0; };
+  for (const w of words) {
+    const isCode = CODEY.test(w) && !/^[A-Z][a-z]+[.,]?$/.test(w);
+    if (run.length && depth > 0) { run.push(w); depth += (w.match(/[({\[]/g) || []).length - (w.match(/[)}\]]/g) || []).length; if (depth <= 0) flush(); continue; }
+    if (isCode) { run.push(w); depth += (w.match(/[({\[]/g) || []).length - (w.match(/[)}\]]/g) || []).length; if (depth <= 0) flush(); }
+    else { flush(); out.push(esc(w)); }
+  }
+  flush(); return out.join(' ');
+}
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+
+/* removed cards: kept in this browser only */
+let removed = new Set(store.get('fc-removed', []));
+const ORIG = BANK.map(t => t.cards.slice());
+function applyRemoved(){
+  BANK.forEach((t, n) => t.cards = ORIG[n].filter(c => !removed.has(c[0])));
+  SETS[0].cards = BANK.flatMap(t => t.cards); SETS[0].name = 'All ' + SETS[0].cards.length;
+  $('removednote').hidden = !removed.size;
+  $('removedcount').textContent = removed.size + (removed.size === 1 ? ' card removed.' : ' cards removed.');
+}
+applyRemoved();
+
+/* views */
+const views = ['cards','ref','quiz','prac','vis'];
+function show(v){ views.forEach(x => { $('v-' + x).hidden = x !== v; $('t-' + x).setAttribute('aria-pressed', x === v); }); store.set('fc-view', v); window.scrollTo(0, 0); }
+views.forEach(v => $('t-' + v).onclick = () => show(v));
+
+/* flashcards */
+let S = 0, deck = [], i = 0, flipped = false, got = 0, hist = [];
+function load(s){ S = s; deck = SETS[s].cards.map((c, n) => n); i = 0; got = 0; flipped = false; hist = []; store.set('fc-set', s); render(); }
+function render(){
+  $('sets').innerHTML = SETS.map((x, n) => `<option value="${n}"${n === S ? ' selected' : ''}>${esc(x.name)} (${x.cards.length})</option>`).join('');
+  const total = SETS[S].cards.length;
+  $('prog').style.width = (got / total * 100) + '%';
+  $('score').textContent = got + ' / ' + total + ' got';
+  if (i >= deck.length) {
+    $('count').textContent = 'Set complete';
+    $('stage').innerHTML = `<div class="done"><b>${got}/${total}</b><p>${got === total ? 'Every card in this set.' : 'Restart or shuffle to go again.'}</p></div>`;
+    $('ctrl').hidden = true; return;
+  }
+  $('ctrl').hidden = false;
+  const c = SETS[S].cards[deck[i]];
+  $('count').textContent = 'Card ' + (i + 1) + ' of ' + deck.length;
+  $('stage').innerHTML = `<div class="card${flipped ? ' flipped' : ''}" id="card" role="button" tabindex="0" aria-label="${flipped ? 'Answer' : 'Question'}. Tap to flip.">
+    ${flipped ? `<p class="side">Answer</p><p class="a">${fmt(c[1])}</p>${c[2] ? `<p class="why">${fmt(c[2])}</p>` : ''}`
+              : `<p class="side">${esc(SETS[S].name)}</p><p class="q">${fmt(c[0])}</p>`}
+    <p class="hint">${flipped ? 'Tap to see the question' : 'Tap to see the answer'}</p></div>`;
+  $('card').onclick = flip;
+  $('card').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
+}
+function flip(){ flipped = !flipped; render(); }
+function next(known){ if (i >= deck.length) return; hist.push({i, deck: deck.slice(), got}); if (known) got++; else deck.push(deck[i]); i++; flipped = false; render(); }
+$('sets').onchange = e => load(+e.target.value);
+$('got').onclick = () => next(true);
+$('again').onclick = () => next(false);
+$('prev').onclick = () => { const h = hist.pop(); if (h) { i = h.i; deck = h.deck; got = h.got; flipped = false; render(); } };
+$('restart').onclick = () => load(S);
+$('remove').onclick = () => {
+  if (i >= deck.length) return;
+  removed.add(SETS[S].cards[deck[i]][0]); store.set('fc-removed', [...removed]);
+  const at = i; applyRemoved(); renderRef($('find').value);
+  deck = SETS[S].cards.map((c, n) => n); i = Math.min(at, deck.length); flipped = false; render();
+};
+$('restoreall').onclick = () => { removed = new Set(); store.set('fc-removed', []); applyRemoved(); renderRef($('find').value); load(S); };
+$('shuffle').onclick = () => { deck = SETS[S].cards.map((c, n) => n); for (let k = deck.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [deck[k], deck[j]] = [deck[j], deck[k]]; } i = 0; got = 0; hist = []; flipped = false; render(); };
+
+/* reference list */
+function renderRef(q){
+  q = (q || '').toLowerCase(); let n = 0, html = '';
+  BANK.forEach((t, ti) => {
+    const items = t.cards.map((c, ci) => { n++; return [n, c, ci]; }).filter(([, c]) => !q || (c[0] + ' ' + c[1]).toLowerCase().includes(q));
+    if (!items.length) return;
+    html += `<h2 id="topic${ti}">${ti + 1}. ${esc(t.name)}</h2>
+      <button class="btn quizsec" data-topic="${ti}">Quiz me on this section · ${t.cards.length} cards</button><ul class="ref">` +
+      items.map(([num, c, ci]) => `<li><p class="rq"><span class="n">${num}</span>${fmt(c[0])}${c[3] ? ' <span class="xtag">scenario</span>' : ''}</p><p class="ra">${fmt(c[1])}${c[2] ? ' ' + fmt(c[2]) : ''}</p><button class="tocard" data-topic="${ti}" data-card="${ci}">Test me on this card →</button></li>`).join('') + '</ul>';
+  });
+  $('reflist').innerHTML = html || '<p class="note">No matches.</p>';
+}
+$('find').oninput = e => renderRef(e.target.value);
+/* Read → Cards: a whole section, or start the section at one card. */
+$('reflist').onclick = e => {
+  const b = e.target.closest('button[data-topic]'); if (!b) return;
+  load(+b.dataset.topic + 1);
+  if (b.dataset.card !== undefined) { const ci = +b.dataset.card; deck = [ci, ...deck.filter(x => x !== ci)]; render(); }
+  show('cards');
+};
+/* Cards → Read: jump to this set's section. */
+$('toread').onclick = () => {
+  show('ref'); $('find').value = ''; renderRef('');
+  if (S > 0) { const h = $('topic' + (S - 1)); if (h) h.scrollIntoView(); }
+};
+renderRef('');
+
+/* code quizzes */
+$('quizlist').innerHTML = QUIZ.map((q, n) => `<div class="quiz"><h3><span>${n + 1}. ${fmt(q[0])}</span></h3>
+  <pre>${hl(q[1])}</pre><p><b>${fmt(q[2])}</b></p>
+  <details><summary>Show answer</summary><div class="ans">${q[3].includes('\n') ? `<pre>${hl(q[3])}</pre>` : fmt(q[3])}</div></details></div>`).join('');
+let allOpen = false;
+$('showall').onclick = () => { allOpen = !allOpen; document.querySelectorAll('#quizlist details').forEach(d => d.open = allOpen); $('showall').textContent = allOpen ? 'Hide all answers' : 'Show all answers'; };
+
+/* practice */
+const done = store.get('fc-prac2', PRAC.map(() => false));
+const diffHtml = d => '<pre class="diff">' + d.split('\n').map(l =>
+  l.startsWith('+') ? `<span class="add">+${hl(l.slice(1))}</span>` :
+  l.startsWith('-') ? `<span class="del">-${hl(l.slice(1))}</span>` : `<span>${hl(l) || ' '}</span>`).join('') + '</pre>';
+/* Before = context + removed lines; After = context + added lines; prefix column dropped. */
+const side = (d, drop) => '<pre class="diff">' + d.split('\n').filter(l => !l.startsWith(drop))
+  .map(l => `<span${/^\s*(\/\/|\{\/\*|\/\*)\s*(BUG|FIX)/.test(l.slice(2)) ? ' class="note-line"' : ''}>${hl(l.slice(2)) || ' '}</span>`).join('') + '</pre>';
+const views3 = p => ({ diff: diffHtml(p.diff), before: side(p.diff, '+'), after: side(p.diff, '-') });
+function renderPrac(){
+  $('praclist').innerHTML = `<p class="note"><b id="praccount"></b> done</p>` + PRAC.map((p, n) => `<div class="ex">
+    <label class="top" for="p${n}"><input type="checkbox" id="p${n}" data-n="${n}" ${done[n] ? 'checked' : ''}><div><b>${n + 1}. ${esc(p.t)}</b><span>${esc(p.problem)}</span></div></label>
+    <details><summary>Worked example</summary>
+      <h4>What’s actually wrong</h4><ul>${p.cause.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>
+      <h4>The fix</h4>
+      <div class="seg" role="group" aria-label="Code view"><button data-ex="${n}" data-mode="before">Before</button><button data-ex="${n}" data-mode="after">After</button><button data-ex="${n}" data-mode="diff" aria-pressed="true">Diff</button></div>
+      <div id="code${n}">${views3(p).diff}</div>
+      <h4>Tips</h4><ul>${p.tips.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>
+    </details></div>`).join('');
+  countPrac();
+}
+function countPrac(){ $('praccount').textContent = done.filter(Boolean).length + ' / ' + PRAC.length; }
+$('praclist').onchange = e => { const n = +e.target.dataset.n; done[n] = e.target.checked; store.set('fc-prac2', done); countPrac(); };
+$('praclist').onclick = e => {
+  const b = e.target.closest('button[data-mode]'); if (!b) return;
+  const n = +b.dataset.ex;
+  $('code' + n).innerHTML = views3(PRAC[n])[b.dataset.mode];
+  b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+};
+renderPrac();
+
+const startSet = store.get('fc-set', 0);
+load(startSet < SETS.length ? startSet : 0);
+show(store.get('fc-view', 'cards'));
+}
+</script>
+
+</body></html>
